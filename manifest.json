@@ -1,0 +1,12 @@
+{
+  "name": "Daily News Hub",
+  "short_name": "News Hub",
+  "description": "Headlines from all major Indian newspapers in one place",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#c8102e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
