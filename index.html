@@ -154,6 +154,22 @@ function cleanName(n) {
   return n.toLowerCase().replace(/\b(limited|ltd\.?|private|pvt\.?)\b/g, " ").replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
 }
 function titleCase(s) { return s.replace(/\b[a-z]/g, c => c.toUpperCase()); }
+// brand names people actually search for -> NSE symbol (NSE lists the legal company name)
+const BRANDS = {
+  ETERNAL: ["zomato", "blinkit"],
+  PAYTM: ["paytm"],
+  NYKAA: ["nykaa"],
+  POLICYBZR: ["policybazaar"],
+  DMART: ["dmart"],
+  LICI: ["lic"],
+  IRCTC: ["irctc"],
+  NAUKRI: ["naukri"],
+  JIOFIN: ["jio financial"],
+  OLAELEC: ["ola electric"],
+  HYUNDAI: ["hyundai"],
+  IOC: ["indian oil"],
+  IDEA: ["vodafone idea"],
+};
 async function loadStocks() {
   try {
     const r = await fetch("stocks.json?t=" + Date.now());
@@ -161,7 +177,13 @@ async function loadStocks() {
     const have = new Set(STOCKS.map(x => x.s.split(":")[1]));
     const more = d.stocks.map(([sym, name]) => {
       const clean = cleanName(name);
-      return { s: "NSE:" + sym.replace(/[&-]/g, "_"), n: titleCase(clean || name.toLowerCase()), a: [clean || sym.toLowerCase()] };
+      const brands = BRANDS[sym] || [];
+      return {
+        s: "NSE:" + sym.replace(/[&-]/g, "_"),
+        n: titleCase(clean || name.toLowerCase()) + (brands.length ? " (" + titleCase(brands[0]) + ")" : ""),
+        a: [clean || sym.toLowerCase(), ...brands],
+        k: brands.join(" ")
+      };
     }).filter(x => !have.has(x.s.split(":")[1]));
     allStocks = STOCKS.concat(more);
     stocksLoaded = true;
@@ -398,7 +420,7 @@ function renderMarkets(list) {
     chipsEl.innerHTML = "";
     chipsEl.className = q ? "chips wrap" : "chips";
     input.placeholder = "Search any listed company (" + allStocks.length.toLocaleString() + ")…";
-    const pool = allStocks.filter(x => !q || x.n.toLowerCase().includes(q) || x.s.toLowerCase().includes(q));
+    const pool = allStocks.filter(x => !q || x.n.toLowerCase().includes(q) || x.s.toLowerCase().includes(q) || (x.k || "").includes(q));
     const shownStocks = pool.slice(0, q ? 40 : STOCKS.length);
     shownStocks.forEach(x => {
       const b = document.createElement("button");
