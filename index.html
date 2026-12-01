@@ -38,6 +38,12 @@
   .chip.idx { font-weight:600; }
   .chips.wrap { flex-wrap:wrap; overflow:visible; }
   .gn { display:inline-block; margin:2px 0 8px; font-size:13px; color:var(--accent); }
+  table.snap { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:14px; margin-top:10px; }
+  table.snap td { padding:9px 12px; border-bottom:1px solid var(--line); }
+  table.snap tr:last-child td { border-bottom:0; }
+  table.snap td:nth-child(2) { text-align:right; font-weight:600; white-space:nowrap; }
+  table.snap td.n { color:var(--muted); font-size:12px; }
+  ul.facts { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:14px; line-height:1.6; }
   .tabs .chip { border-radius:8px; font-weight:600; }
   #ticker { background:var(--accent); color:#fff; overflow:hidden; white-space:nowrap; font-size:13px; padding:6px 0; }
   #ticker span { display:inline-block; padding-left:100%; animation:scroll 90s linear infinite; }
@@ -154,6 +160,15 @@ function cleanName(n) {
   return n.toLowerCase().replace(/\b(limited|ltd\.?|private|pvt\.?)\b/g, " ").replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
 }
 function titleCase(s) { return s.replace(/\b[a-z]/g, c => c.toUpperCase()); }
+// technical snapshot data (made by fetch_analysis.py)
+let analysis = null;
+async function loadAnalysis() {
+  try {
+    const r = await fetch("analysis.json?t=" + Date.now());
+    analysis = await r.json();
+  } catch (e) {}
+}
+
 // brand names people actually search for -> NSE symbol (NSE lists the legal company name)
 const BRANDS = {
   ETERNAL: ["zomato", "blinkit"],
@@ -407,6 +422,8 @@ function renderMarkets(list) {
   const box = document.createElement("div"); box.id = "chartbox";
   const note = document.createElement("div"); note.className = "note";
   note.textContent = "Charts are provided by TradingView. Use the toolbar inside the chart to change timeframe and add indicators such as RSI, MACD and moving averages. Data may be delayed. You can also search any listed company, including BSE-only ones, with the symbol box at the top-left of the chart.";
+  const snapTitle = document.createElement("h2"); snapTitle.className = "mh";
+  const snapEl = document.createElement("div");
   const newsTitle = document.createElement("h2"); newsTitle.className = "mh";
   const newsEl = document.createElement("div");
   const mktTitle = document.createElement("h2"); mktTitle.className = "mh";
@@ -445,6 +462,7 @@ function renderMarkets(list) {
   function drawNews() {
     const x = state.stock;
     title.textContent = x.n;
+    drawSnap();
     newsTitle.textContent = "Related headlines · " + x.n;
     const re = aliasMatcher(x.a);
     const related = items.filter(i => re.test(i.title + " " + (i.summary || ""))).slice(0, 10);
@@ -458,6 +476,59 @@ function renderMarkets(list) {
     fillCards(mktEl, market, "Market news will appear here after the next update.");
   }
 
+  function drawSnap() {
+    const x = state.stock;
+    const a = analysis && analysis.items && analysis.items[x.s.split(":")[1]];
+    snapTitle.textContent = "Technical snapshot · " + x.n;
+    snapEl.innerHTML = "";
+    if (!a) {
+      const d = document.createElement("div");
+      d.className = "empty";
+      d.textContent = analysis
+        ? "A technical snapshot is available for popular stocks and indices only. For this company, use the indicators inside the chart."
+        : "The technical snapshot will appear after the next data update.";
+      snapEl.appendChild(d);
+      return;
+    }
+    const f = (v, dp) => v == null ? "–" : Number(v).toLocaleString("en-IN", { minimumFractionDigits: dp == null ? 2 : dp, maximumFractionDigits: dp == null ? 2 : dp });
+    const pct = v => v == null ? "–" : (v > 0 ? "+" : "") + f(v) + "%";
+    const money = v => v == null ? "–" : a.unit + f(v);
+    const rel = m => m == null ? "" : (a.close > m ? "price is above" : "price is below");
+    const rows = [
+      ["Last price", money(a.close), "as of " + a.asof],
+      ["1 day", pct(a.chg1d), ""],
+      ["1 month", pct(a.ret1m), ""],
+      ["6 months", pct(a.ret6m), ""],
+      ["20-day average", money(a.sma20), rel(a.sma20)],
+      ["50-day average", money(a.sma50), rel(a.sma50)],
+      ["200-day average", money(a.sma200), rel(a.sma200)],
+      ["RSI (14)", f(a.rsi, 1), a.rsiZone || ""],
+      ["MACD (12, 26, 9)", f(a.macd), a.macd == null ? "" : "signal " + f(a.signal) + ", histogram " + f(a.hist)],
+      ["52-week high / low", money(a.hi52) + " / " + money(a.lo52), pct(a.fromHi) + " from the high"],
+    ];
+    if (a.volRatio != null) rows.push(["Volume vs 20-day average", f(a.volRatio) + "×", ""]);
+
+    const ul = document.createElement("ul");
+    ul.className = "facts";
+    (a.facts || []).forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    const tbl = document.createElement("table");
+    tbl.className = "snap";
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      r.forEach((t, i) => {
+        const td = document.createElement("td");
+        td.textContent = t;
+        if (i === 2) td.className = "n";
+        tr.appendChild(td);
+      });
+      tbl.appendChild(tr);
+    });
+    const src = document.createElement("div");
+    src.className = "note";
+    src.textContent = "Auto-generated from daily prices (source: Yahoo Finance, may be delayed). These are plain readings, not a recommendation. Values can differ slightly from other platforms.";
+    snapEl.append(ul, tbl, src);
+  }
+
   function pick(x) {
     state.stock = x;
     try { history.replaceState(null, "", "#markets/" + x.s.split(":")[1]); } catch (e) {}
@@ -468,7 +539,7 @@ function renderMarkets(list) {
 
   input.addEventListener("input", () => { state.mq = input.value; drawChips(); });
 
-  list.append(input, chipsEl, title, box, note, newsTitle, newsEl, mktTitle, mktEl, disc);
+  list.append(input, chipsEl, title, box, note, snapTitle, snapEl, newsTitle, newsEl, mktTitle, mktEl, disc);
   drawChips();
   drawChart(box);
   drawNews();
@@ -548,6 +619,7 @@ async function load() {
     const r = await fetch("news.json?t=" + Date.now());
     const d = await r.json();
     items = d.items;
+    if (!analysis) await loadAnalysis();
     if (!stocksLoaded) {
       await loadStocks();
       if (state.pendingSym) {
