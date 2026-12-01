@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BharatPulse – All Indian news headlines in one place</title>
+<meta name="description" content="BharatPulse brings headlines from major Indian and world newspapers into one free, fast news feed. Updated every hour, in English and Hindi.">
+<link rel="canonical" href="https://bharatpulse.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bharatpulse.github.io/">
+<meta property="og:title" content="BharatPulse – All Indian news headlines in one place">
+<meta property="og:description" content="Free news feed with headlines from major Indian and world newspapers. Updated every hour.">
+<meta name="twitter:card" content="summary">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1d21; --muted:#6b7280; --accent:#c8102e; --line:#e5e7eb; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#111418; --card:#1b1f25; --text:#eceef1; --muted:#9aa3af; --line:#2b3139; }
+  }
+  :root[data-theme="dark"] { --bg:#111418; --card:#1b1f25; --text:#eceef1; --muted:#9aa3af; --line:#2b3139; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { position:sticky; top:0; background:var(--card); border-bottom:1px solid var(--line); padding:10px 16px 8px; z-index:5; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  h1 { margin:0; font-size:20px; color:var(--accent); }
+  #updated { font-size:12px; color:var(--muted); margin-top:2px; }
+  .iconbtn { border:1px solid var(--line); background:var(--bg); color:var(--text); border-radius:8px; padding:6px 10px; font-size:16px; cursor:pointer; }
+  input[type=search], select { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-size:14px; }
+  input[type=search] { width:100%; margin-top:8px; font-size:15px; }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  .row select { flex:1; min-width:0; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:8px 0 2px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:14px; cursor:pointer; }
+  .chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .tabs .chip { border-radius:8px; font-weight:600; }
+  #ticker { background:var(--accent); color:#fff; overflow:hidden; white-space:nowrap; font-size:13px; padding:6px 0; }
+  #ticker span { display:inline-block; padding-left:100%; animation:scroll 90s linear infinite; }
+  #ticker:hover span { animation-play-state:paused; }
+  @keyframes scroll { to { transform:translateX(-100%); } }
+  main { max-width:760px; margin:0 auto; padding:12px 16px 40px; }
+  .trend { display:flex; align-items:center; gap:8px; overflow-x:auto; padding:0 0 12px; scrollbar-width:none; }
+  .trend::-webkit-scrollbar { display:none; }
+  .trend b { flex:none; font-size:13px; color:var(--accent); }
+  .trend .chip { text-transform:capitalize; font-size:13px; padding:5px 12px; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); margin:18px 0 8px; }
+  article { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  article a.t { color:var(--text); text-decoration:none; font-weight:600; font-size:17px; line-height:1.35; }
+  article a.t:hover { color:var(--accent); }
+  .meta { font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .meta b { color:var(--accent); }
+  p { margin:6px 0 0; font-size:14px; color:var(--muted); line-height:1.45; }
+  .actions { display:flex; gap:14px; margin-top:10px; }
+  .actions button { border:0; background:none; color:var(--muted); font-size:13px; cursor:pointer; padding:0; }
+  .actions button.on { color:var(--accent); font-weight:600; }
+  #more { display:block; margin:10px auto; padding:10px 24px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; font-size:14px; }
+  #empty { text-align:center; color:var(--muted); padding:40px 0; }
+  footer { text-align:center; font-size:12px; color:var(--muted); padding:0 16px 30px; line-height:1.8; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>BharatPulse</h1>
+      <div id="updated">Loading…</div>
+    </div>
+    <button class="iconbtn" id="theme" title="Toggle dark mode">🌓</button>
+  </div>
+  <input id="q" type="search" placeholder="Search headlines…">
+  <div class="chips tabs" id="views"></div>
+  <div class="chips" id="cats"></div>
+  <div class="row">
+    <select id="src"></select>
+    <select id="lang"></select>
+    <select id="time">
+      <option value="all">Any time</option>
+      <option value="6">Last 6 hours</option>
+      <option value="12">Last 12 hours</option>
+      <option value="24">Last 24 hours</option>
+    </select>
+  </div>
+</header>
+<div id="ticker"><span id="tickertext"></span></div>
+<main>
+  <div class="trend" id="trend"></div>
+  <div id="list"></div>
+</main>
+<footer>
+  BharatPulse shows headlines and short summaries and links to the original publishers. All content belongs to its respective owners.<br>
+  <a href="about.html">About</a> · <a href="privacy.html">Privacy</a>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let items = [];
+const state = { view: "feed", cat: "All", src: "All", lang: "All", time: "all", q: "", limit: 40 };
+const BRIEF_ORDER = ["Top", "India", "World", "Business", "Markets", "Sports", "Entertainment", "Tech", "Science", "Health", "Education", "Cities"];
+
+// ---------- saved stories ----------
+function loadSaved() { try { return JSON.parse(localStorage.getItem("saved") || "[]"); } catch (e) { return []; } }
+let saved = loadSaved();
+function persist() { try { localStorage.setItem("saved", JSON.stringify(saved)); } catch (e) {} }
+const isSaved = link => saved.some(s => s.link === link);
+function toggleSave(item) {
+  saved = isSaved(item.link) ? saved.filter(s => s.link !== item.link) : [item, ...saved];
+  persist();
+  render();
+}
+
+// ---------- theme ----------
+function applyTheme(t) { if (t) document.documentElement.setAttribute("data-theme", t); }
+try { applyTheme(localStorage.getItem("theme")); } catch (e) {}
+$("theme").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme") ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("theme", next); } catch (e) {}
+};
+
+// ---------- helpers ----------
+function ago(iso) {
+  const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (m < 60) return m + " min ago";
+  const h = Math.round(m / 60);
+  if (h < 24) return h + " hr ago";
+  return Math.round(h / 24) + " d ago";
+}
+
+function chips(el, values, current, onPick) {
+  el.innerHTML = "";
+  values.forEach(([val, label]) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (val === current ? " active" : "");
+    b.textContent = label;
+    b.onclick = () => onPick(val);
+    el.appendChild(b);
+  });
+}
+
+function fillSelect(el, label, values, current) {
+  el.innerHTML = "";
+  [["All", label], ...values.map(v => [v, v])].forEach(([v, t]) => {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = t;
+    el.appendChild(o);
+  });
+  el.value = current;
+}
+
+async function share(item) {
+  try {
+    if (navigator.share) await navigator.share({ title: item.title, url: item.link });
+    else { await navigator.clipboard.writeText(item.link); alert("Link copied"); }
+  } catch (e) {}
+}
+
+function card(i) {
+  const a = document.createElement("article");
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.innerHTML = "<b></b> · <span></span> · <span></span>";
+  meta.children[0].textContent = i.source;
+  meta.children[1].textContent = i.category;
+  meta.children[2].textContent = ago(i.published);
+  const link = document.createElement("a");
+  link.className = "t";
+  link.href = i.link; link.target = "_blank"; link.rel = "noopener noreferrer";
+  link.textContent = i.title;
+  a.append(meta, link);
+  if (i.summary) { const p = document.createElement("p"); p.textContent = i.summary; a.appendChild(p); }
+  const act = document.createElement("div");
+  act.className = "actions";
+  const s = document.createElement("button");
+  s.className = isSaved(i.link) ? "on" : "";
+  s.textContent = isSaved(i.link) ? "★ Saved" : "☆ Save";
+  s.onclick = () => toggleSave(i);
+  const sh = document.createElement("button");
+  sh.textContent = "Share";
+  sh.onclick = () => share(i);
+  act.append(s, sh);
+  a.appendChild(act);
+  return a;
+}
+
+function matches(i) {
+  const q = state.q.toLowerCase();
+  if (state.cat !== "All" && i.category !== state.cat) return false;
+  if (state.src !== "All" && i.source !== state.src) return false;
+  if (state.lang !== "All" && i.lang !== state.lang) return false;
+  if (state.time !== "all" && Date.now() - new Date(i.published) > state.time * 3600e3) return false;
+  if (q && !(i.title + " " + i.summary).toLowerCase().includes(q)) return false;
+  return true;
+}
+
+// ---------- trending topics ----------
+const STOP = new Set(("the and for with that this from have has had are was were will would could should their there about after before over into more than what when where which while who whom your you our out not but all can its his her they them been being also just says said say new news india indian first last year years day days today live latest update updates how why amid against under between during since until over says stock market price prices report reports video photos watch").split(" "));
+
+function trendingWords() {
+  const day = items.filter(i => i.lang === "English" && Date.now() - new Date(i.published) < 24 * 3600e3);
+  const map = new Map();
+  day.forEach(i => {
+    const words = new Set((i.title.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !STOP.has(w)));
+    words.forEach(w => {
+      if (!map.has(w)) map.set(w, new Set());
+      map.get(w).add(i.source);
+    });
+  });
+  return [...map.entries()]
+    .filter(([, s]) => s.size >= 3)
+    .sort((a, b) => b[1].size - a[1].size)
+    .slice(0, 8)
+    .map(([w]) => w);
+}
+
+function renderTrend() {
+  const el = $("trend");
+  el.innerHTML = "";
+  const words = state.view === "feed" ? trendingWords() : [];
+  if (!words.length) { el.style.display = "none"; return; }
+  el.style.display = "flex";
+  const label = document.createElement("b");
+  label.textContent = "🔥 Trending";
+  el.appendChild(label);
+  words.forEach(w => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.q === w ? " active" : "");
+    b.textContent = w;
+    b.onclick = () => {
+      state.q = state.q === w ? "" : w;
+      $("q").value = state.q;
+      state.view = "feed"; state.limit = 40;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    el.appendChild(b);
+  });
+}
+
+// ---------- render ----------
+function render() {
+  chips($("views"), [["feed", "Latest"], ["brief", "☀ Morning Brief"], ["saved", "★ Saved (" + saved.length + ")"]],
+    state.view, v => { state.view = v; state.limit = 40; render(); });
+
+  const present = new Set(items.map(i => i.category));
+  const catList = ["All", ...BRIEF_ORDER.filter(c => present.has(c)), ...[...present].filter(c => !BRIEF_ORDER.includes(c)).sort()];
+  chips($("cats"), catList.map(c => [c, c]), state.cat, v => { state.cat = v; state.view = "feed"; state.limit = 40; render(); });
+
+  renderTrend();
+
+  const list = $("list");
+  list.innerHTML = "";
+
+  if (state.view === "saved") {
+    if (!saved.length) { list.innerHTML = '<div id="empty">No saved stories yet. Tap ☆ Save on any story.</div>'; return; }
+    saved.forEach(i => list.appendChild(card(i)));
+    return;
+  }
+
+  if (state.view === "brief") {
+    const day = items.filter(i => Date.now() - new Date(i.published) < 24 * 3600e3 &&
+      (state.lang === "All" || i.lang === state.lang));
+    const have = [...new Set(day.map(i => i.category))];
+    const cats = [...BRIEF_ORDER.filter(c => have.includes(c)), ...have.filter(c => !BRIEF_ORDER.includes(c))];
+    if (!cats.length) { list.innerHTML = '<div id="empty">No stories in the last 24 hours.</div>'; return; }
+    cats.forEach(c => {
+      const h = document.createElement("h2");
+      h.textContent = c;
+      list.appendChild(h);
+      day.filter(i => i.category === c).slice(0, 3).forEach(i => list.appendChild(card(i)));
+    });
+    return;
+  }
+
+  const shown = items.filter(matches);
+  if (!shown.length) { list.innerHTML = '<div id="empty">No stories found.</div>'; return; }
+  shown.slice(0, state.limit).forEach(i => list.appendChild(card(i)));
+  if (shown.length > state.limit) {
+    const b = document.createElement("button");
+    b.id = "more";
+    b.textContent = "Load more (" + (shown.length - state.limit) + " left)";
+    b.onclick = () => { state.limit += 40; render(); };
+    list.appendChild(b);
+  }
+}
+
+function setupFilters() {
+  fillSelect($("src"), "All sources", [...new Set(items.map(i => i.source))].sort(), state.src);
+  fillSelect($("lang"), "All languages", [...new Set(items.map(i => i.lang))], state.lang);
+  $("time").value = state.time;
+}
+
+$("src").onchange = e => { state.src = e.target.value; state.limit = 40; render(); };
+$("lang").onchange = e => { state.lang = e.target.value; state.limit = 40; render(); };
+$("time").onchange = e => { state.time = e.target.value; state.limit = 40; render(); };
+$("q").addEventListener("input", e => { state.q = e.target.value; state.limit = 40; if (state.view !== "feed") state.view = "feed"; render(); });
+
+async function load() {
+  try {
+    const r = await fetch("news.json?t=" + Date.now());
+    const d = await r.json();
+    items = d.items;
+    $("updated").textContent = "Updated " + new Date(d.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    $("tickertext").textContent = items.slice(0, 8).map(i => "● " + i.title).join("     ");
+    setupFilters();
+    render();
+  } catch (e) {
+    $("updated").textContent = "Could not load news.";
+  }
+}
+
+load();
+setInterval(load, 10 * 60 * 1000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
