@@ -19,12 +19,14 @@ jobs:
           python-version: "3.12"
       - run: python fetch_news.py
       - run: python fetch_stocks.py
+      - run: python fetch_analysis.py
       - name: Commit data files
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
           git add news.json
           if [ -f stocks.json ]; then git add stocks.json; fi
+          if [ -f analysis.json ]; then git add analysis.json; fi
           git diff --cached --quiet || git commit -m "Update news"
           git pull --rebase
           git push
