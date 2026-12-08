@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BharatPulse – All Indian news headlines in one place</title>
+<meta name="description" content="BharatPulse brings headlines from major Indian and world newspapers into one free, fast news feed. Updated every hour, in English and Hindi.">
+<link rel="canonical" href="https://bharatpulse.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bharatpulse.github.io/">
+<meta property="og:title" content="BharatPulse – All Indian news headlines in one place">
+<meta property="og:description" content="Free news feed with headlines from major Indian and world newspapers. Updated every hour.">
+<meta name="twitter:card" content="summary">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1d21; --muted:#6b7280; --accent:#c8102e; --line:#e5e7eb; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#111418; --card:#1b1f25; --text:#eceef1; --muted:#9aa3af; --line:#2b3139; }
+  }
+  :root[data-theme="dark"] { --bg:#111418; --card:#1b1f25; --text:#eceef1; --muted:#9aa3af; --line:#2b3139; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { position:sticky; top:0; background:var(--card); border-bottom:1px solid var(--line); padding:10px 16px 8px; z-index:5; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  h1 { margin:0; font-size:20px; color:var(--accent); }
+  #updated { font-size:12px; color:var(--muted); margin-top:2px; }
+  .iconbtn { border:1px solid var(--line); background:var(--bg); color:var(--text); border-radius:8px; padding:6px 10px; font-size:16px; cursor:pointer; }
+  input[type=search], select { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-size:14px; }
+  input[type=search] { width:100%; margin-top:8px; font-size:15px; }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  .row select { flex:1; min-width:0; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:8px 0 2px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:14px; cursor:pointer; }
+  .chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .chip.idx { font-weight:600; }
+  .chips.wrap { flex-wrap:wrap; overflow:visible; }
+  .gn { display:inline-block; margin:2px 0 8px; font-size:13px; color:var(--accent); }
+  table.snap { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:14px; margin-top:10px; }
+  table.snap td { padding:9px 12px; border-bottom:1px solid var(--line); }
+  table.snap tr:last-child td { border-bottom:0; }
+  table.snap td:nth-child(2) { text-align:right; font-weight:600; white-space:nowrap; }
+  table.snap td.n { color:var(--muted); font-size:12px; }
+  ul.facts { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:14px; line-height:1.6; }
+  .tabs .chip { border-radius:8px; font-weight:600; }
+  #ticker { background:var(--accent); color:#fff; overflow:hidden; white-space:nowrap; font-size:13px; padding:6px 0; }
+  #ticker span { display:inline-block; padding-left:100%; animation:scroll 90s linear infinite; }
+  #ticker:hover span { animation-play-state:paused; }
+  @keyframes scroll { to { transform:translateX(-100%); } }
+  main { max-width:760px; margin:0 auto; padding:12px 16px 40px; }
+  .trend { display:flex; align-items:center; gap:8px; overflow-x:auto; padding:0 0 12px; scrollbar-width:none; }
+  .trend::-webkit-scrollbar { display:none; }
+  .trend b { flex:none; font-size:13px; color:var(--accent); }
+  .trend .chip { text-transform:capitalize; font-size:13px; padding:5px 12px; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); margin:18px 0 8px; }
+  h2.mh { font-size:18px; text-transform:none; letter-spacing:0; color:var(--text); margin:14px 0 8px; }
+  article { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  article a.t { color:var(--text); text-decoration:none; font-weight:600; font-size:17px; line-height:1.35; }
+  article a.t:hover { color:var(--accent); }
+  .meta { font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .meta b { color:var(--accent); }
+  p { margin:6px 0 0; font-size:14px; color:var(--muted); line-height:1.45; }
+  .actions { display:flex; gap:14px; margin-top:10px; }
+  .actions button { border:0; background:none; color:var(--muted); font-size:13px; cursor:pointer; padding:0; }
+  .actions button.on { color:var(--accent); font-weight:600; }
+  #more { display:block; margin:10px auto; padding:10px 24px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; font-size:14px; }
+  #empty, .empty { text-align:center; color:var(--muted); padding:30px 0; font-size:14px; }
+  #chartbox { height:480px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--card); }
+  .note { font-size:12px; color:var(--muted); margin:8px 0 4px; line-height:1.5; }
+  .disc { margin-top:24px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); font-size:12px; color:var(--muted); line-height:1.6; }
+  footer { text-align:center; font-size:12px; color:var(--muted); padding:0 16px 30px; line-height:1.8; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>BharatPulse</h1>
+      <div id="updated">Loading…</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" id="mk" title="Stocks & markets">📈</button>
+      <button class="iconbtn" id="theme" title="Toggle dark mode">🌓</button>
+    </div>
+  </div>
+  <input id="q" type="search" placeholder="Search headlines…">
+  <div class="chips tabs" id="views"></div>
+  <div class="chips" id="cats"></div>
+  <div class="row" id="filters">
+    <select id="src"></select>
+    <select id="lang"></select>
+    <select id="time">
+      <option value="all">Any time</option>
+      <option value="6">Last 6 hours</option>
+      <option value="12">Last 12 hours</option>
+      <option value="24">Last 24 hours</option>
+    </select>
+  </div>
+</header>
+<div id="ticker"><span id="tickertext"></span></div>
+<main>
+  <div class="trend" id="trend"></div>
+  <div id="list"></div>
+</main>
+<footer>
+  BharatPulse shows headlines and short summaries and links to the original publishers. All content belongs to its respective owners.<br>
+  <a href="about.html">About</a> · <a href="privacy.html">Privacy</a>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let items = [];
+const state = { view: "feed", cat: "All", src: "All", lang: "All", time: "all", q: "", limit: 40, stock: null, mq: "" };
+const BRIEF_ORDER = ["Top", "India", "World", "Business", "Markets", "Sports", "Entertainment", "Tech", "Science", "Health", "Education", "Cities"];
+
+// symbol (TradingView format), display name, words used to find related news
+const STOCKS = [
+  { s: "NSE:NIFTY", n: "Nifty 50", a: ["nifty"], idx: true },
+  { s: "BSE:SENSEX", n: "Sensex", a: ["sensex"], idx: true },
+  { s: "NSE:BANKNIFTY", n: "Bank Nifty", a: ["bank nifty", "banknifty"], idx: true },
+  { s: "NSE:RELIANCE", n: "Reliance Industries", a: ["reliance", "ril"] },
+  { s: "NSE:TCS", n: "TCS", a: ["tcs", "tata consultancy"] },
+  { s: "NSE:HDFCBANK", n: "HDFC Bank", a: ["hdfc bank"] },
+  { s: "NSE:ICICIBANK", n: "ICICI Bank", a: ["icici bank"] },
+  { s: "NSE:INFY", n: "Infosys", a: ["infosys"] },
+  { s: "NSE:SBIN", n: "State Bank of India", a: ["sbi", "state bank of india"] },
+  { s: "NSE:BHARTIARTL", n: "Bharti Airtel", a: ["airtel"] },
+  { s: "NSE:ITC", n: "ITC", a: ["itc"] },
+  { s: "NSE:LT", n: "Larsen & Toubro", a: ["larsen", "l&t"] },
+  { s: "NSE:HINDUNILVR", n: "Hindustan Unilever", a: ["hindustan unilever", "hul"] },
+  { s: "NSE:KOTAKBANK", n: "Kotak Mahindra Bank", a: ["kotak"] },
+  { s: "NSE:AXISBANK", n: "Axis Bank", a: ["axis bank"] },
+  { s: "NSE:BAJFINANCE", n: "Bajaj Finance", a: ["bajaj finance"] },
+  { s: "NSE:MARUTI", n: "Maruti Suzuki", a: ["maruti"] },
+  { s: "NSE:SUNPHARMA", n: "Sun Pharma", a: ["sun pharma"] },
+  { s: "NSE:TATASTEEL", n: "Tata Steel", a: ["tata steel"] },
+  { s: "NSE:NTPC", n: "NTPC", a: ["ntpc"] },
+  { s: "NSE:ONGC", n: "ONGC", a: ["ongc"] },
+  { s: "NSE:WIPRO", n: "Wipro", a: ["wipro"] },
+  { s: "NSE:HCLTECH", n: "HCL Technologies", a: ["hcl tech", "hcltech"] },
+  { s: "NSE:ASIANPAINT", n: "Asian Paints", a: ["asian paints"] },
+  { s: "NSE:ADANIENT", n: "Adani Enterprises", a: ["adani enterprises"] },
+  { s: "NSE:ADANIPORTS", n: "Adani Ports", a: ["adani ports"] },
+  { s: "NSE:POWERGRID", n: "Power Grid", a: ["power grid", "powergrid"] },
+  { s: "NSE:M_M", n: "Mahindra & Mahindra", a: ["mahindra & mahindra", "m&m", "mahindra"] },
+  { s: "NSE:TITAN", n: "Titan", a: ["titan"] },
+  { s: "NSE:ULTRACEMCO", n: "UltraTech Cement", a: ["ultratech"] },
+  { s: "NSE:NESTLEIND", n: "Nestlé India", a: ["nestle", "nestlé"] },
+  { s: "NSE:COALINDIA", n: "Coal India", a: ["coal india"] },
+];
+state.stock = STOCKS[0];
+
+// full list of NSE-listed companies, loaded from stocks.json (made by fetch_stocks.py)
+let allStocks = STOCKS.slice();
+let stocksLoaded = false;
+function cleanName(n) {
+  return n.toLowerCase().replace(/\b(limited|ltd\.?|private|pvt\.?)\b/g, " ").replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
+}
+function titleCase(s) { return s.replace(/\b[a-z]/g, c => c.toUpperCase()); }
+// technical snapshot data (made by fetch_analysis.py)
+let analysis = null;
+async function loadAnalysis() {
+  try {
+    const r = await fetch("analysis.json?t=" + Date.now());
+    analysis = await r.json();
+  } catch (e) {}
+}
+
+// brand names people actually search for -> NSE symbol (NSE lists the legal company name)
+const BRANDS = {
+  ETERNAL: ["zomato", "blinkit"],
+  PAYTM: ["paytm"],
+  NYKAA: ["nykaa"],
+  POLICYBZR: ["policybazaar"],
+  DMART: ["dmart"],
+  LICI: ["lic"],
+  IRCTC: ["irctc"],
+  NAUKRI: ["naukri"],
+  JIOFIN: ["jio financial"],
+  OLAELEC: ["ola electric"],
+  HYUNDAI: ["hyundai"],
+  IOC: ["indian oil"],
+  IDEA: ["vodafone idea"],
+};
+async function loadStocks() {
+  try {
+    const r = await fetch("stocks.json?t=" + Date.now());
+    const d = await r.json();
+    const have = new Set(STOCKS.map(x => x.s.split(":")[1]));
+    const more = d.stocks.map(([sym, name]) => {
+      const clean = cleanName(name);
+      const brands = BRANDS[sym] || [];
+      return {
+        s: "NSE:" + sym.replace(/[&-]/g, "_"),
+        n: titleCase(clean || name.toLowerCase()) + (brands.length ? " (" + titleCase(brands[0]) + ")" : ""),
+        a: [clean || sym.toLowerCase(), ...brands],
+        k: brands.join(" ")
+      };
+    }).filter(x => !have.has(x.s.split(":")[1]));
+    allStocks = STOCKS.concat(more);
+    stocksLoaded = true;
+  } catch (e) {}
+}
+
+// open Markets tab directly from a link like bharatpulse.github.io/#markets or #markets/RELIANCE
+(function readHash() {
+  const h = decodeURIComponent(location.hash.replace("#", "")).toUpperCase();
+  if (h.startsWith("MARKETS")) {
+    state.view = "markets";
+    const sym = h.split("/")[1];
+    const f = STOCKS.find(x => x.s.split(":")[1] === sym);
+    if (f) state.stock = f; else if (sym) state.pendingSym = sym;
+  }
+})();
+
+// ---------- saved stories ----------
+function loadSaved() { try { return JSON.parse(localStorage.getItem("saved") || "[]"); } catch (e) { return []; } }
+let saved = loadSaved();
+function persist() { try { localStorage.setItem("saved", JSON.stringify(saved)); } catch (e) {} }
+const isSaved = link => saved.some(s => s.link === link);
+function toggleSave(item) {
+  saved = isSaved(item.link) ? saved.filter(s => s.link !== item.link) : [item, ...saved];
+  persist();
+  render();
+}
+
+// ---------- theme ----------
+function applyTheme(t) { if (t) document.documentElement.setAttribute("data-theme", t); }
+try { applyTheme(localStorage.getItem("theme")); } catch (e) {}
+function themeName() {
+  return document.documentElement.getAttribute("data-theme") ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+$("theme").onclick = () => {
+  const next = themeName() === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("theme", next); } catch (e) {}
+  if (state.view === "markets") render();
+};
+
+$("mk").onclick = () => {
+  state.view = "markets";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+};
+
+// ---------- helpers ----------
+function ago(iso) {
+  const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (m < 60) return m + " min ago";
+  const h = Math.round(m / 60);
+  if (h < 24) return h + " hr ago";
+  return Math.round(h / 24) + " d ago";
+}
+
+function chips(el, values, current, onPick) {
+  el.innerHTML = "";
+  values.forEach(([val, label]) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (val === current ? " active" : "");
+    b.textContent = label;
+    b.onclick = () => onPick(val);
+    el.appendChild(b);
+  });
+}
+
+function fillSelect(el, label, values, current) {
+  el.innerHTML = "";
+  [["All", label], ...values.map(v => [v, v])].forEach(([v, t]) => {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = t;
+    el.appendChild(o);
+  });
+  el.value = current;
+}
+
+async function share(item) {
+  try {
+    if (navigator.share) await navigator.share({ title: item.title, url: item.link });
+    else { await navigator.clipboard.writeText(item.link); alert("Link copied"); }
+  } catch (e) {}
+}
+
+function card(i) {
+  const a = document.createElement("article");
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.innerHTML = "<b></b> · <span></span> · <span></span>";
+  meta.children[0].textContent = i.source;
+  meta.children[1].textContent = i.category;
+  meta.children[2].textContent = ago(i.published);
+  const link = document.createElement("a");
+  link.className = "t";
+  link.href = i.link; link.target = "_blank"; link.rel = "noopener noreferrer";
+  link.textContent = i.title;
+  a.append(meta, link);
+  if (i.summary) { const p = document.createElement("p"); p.textContent = i.summary; a.appendChild(p); }
+  const act = document.createElement("div");
+  act.className = "actions";
+  const s = document.createElement("button");
+  s.className = isSaved(i.link) ? "on" : "";
+  s.textContent = isSaved(i.link) ? "★ Saved" : "☆ Save";
+  s.onclick = () => toggleSave(i);
+  const sh = document.createElement("button");
+  sh.textContent = "Share";
+  sh.onclick = () => share(i);
+  act.append(s, sh);
+  a.appendChild(act);
+  return a;
+}
+
+function matches(i) {
+  const q = state.q.toLowerCase();
+  if (state.cat !== "All" && i.category !== state.cat) return false;
+  if (state.src !== "All" && i.source !== state.src) return false;
+  if (state.lang !== "All" && i.lang !== state.lang) return false;
+  if (state.time !== "all" && Date.now() - new Date(i.published) > state.time * 3600e3) return false;
+  if (q && !(i.title + " " + i.summary).toLowerCase().includes(q)) return false;
+  return true;
+}
+
+// ---------- trending topics ----------
+const STOP = new Set(("the and for with that this from have has had are was were will would could should their there about after before over into more than what when where which while who whom your you our out not but all can its his her they them been being also just says said say new news india indian first last year years day days today live latest update updates how why amid against under between during since until over says stock market price prices report reports video photos watch").split(" "));
+
+function trendingWords() {
+  const day = items.filter(i => i.lang === "English" && Date.now() - new Date(i.published) < 24 * 3600e3);
+  const map = new Map();
+  day.forEach(i => {
+    const words = new Set((i.title.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !STOP.has(w)));
+    words.forEach(w => {
+      if (!map.has(w)) map.set(w, new Set());
+      map.get(w).add(i.source);
+    });
+  });
+  return [...map.entries()]
+    .filter(([, s]) => s.size >= 3)
+    .sort((a, b) => b[1].size - a[1].size)
+    .slice(0, 8)
+    .map(([w]) => w);
+}
+
+function renderTrend() {
+  const el = $("trend");
+  el.innerHTML = "";
+  const words = state.view === "feed" ? trendingWords() : [];
+  if (!words.length) { el.style.display = "none"; return; }
+  el.style.display = "flex";
+  const label = document.createElement("b");
+  label.textContent = "🔥 Trending";
+  el.appendChild(label);
+  words.forEach(w => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.q === w ? " active" : "");
+    b.textContent = w;
+    b.onclick = () => {
+      state.q = state.q === w ? "" : w;
+      $("q").value = state.q;
+      state.view = "feed"; state.limit = 40;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    el.appendChild(b);
+  });
+}
+
+// ---------- markets view ----------
+function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function aliasMatcher(aliases) {
+  return new RegExp("(^|[^a-z0-9])(" + aliases.map(reEsc).join("|") + ")([^a-z0-9]|$)", "i");
+}
+
+function drawChart(box) {
+  box.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "tradingview-widget-container";
+  wrap.style.height = "100%";
+  const inner = document.createElement("div");
+  inner.className = "tradingview-widget-container__widget";
+  inner.style.height = "100%";
+  const sc = document.createElement("script");
+  sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+  sc.async = true;
+  sc.textContent = JSON.stringify({
+    autosize: true,
+    symbol: state.stock.s,
+    interval: "D",
+    timezone: "Asia/Kolkata",
+    theme: themeName(),
+    style: "1",
+    locale: "en",
+    allow_symbol_change: true,
+    support_host: "https://www.tradingview.com"
+  });
+  wrap.append(inner, sc);
+  box.appendChild(wrap);
+}
+
+function fillCards(el, list, emptyText) {
+  el.innerHTML = "";
+  if (!list.length) {
+    const d = document.createElement("div");
+    d.className = "empty"; d.textContent = emptyText;
+    el.appendChild(d);
+    return;
+  }
+  list.forEach(i => el.appendChild(card(i)));
+}
+
+function renderMarkets(list) {
+  const input = document.createElement("input");
+  input.type = "search";
+  input.placeholder = "Search a stock, e.g. Reliance, TCS, HDFC…";
+  input.value = state.mq;
+  input.style.cssText = "width:100%;margin:0 0 4px;padding:10px 12px;font-size:15px";
+
+  const chipsEl = document.createElement("div");
+  chipsEl.className = "chips";
+  const title = document.createElement("h2"); title.className = "mh";
+  const box = document.createElement("div"); box.id = "chartbox";
+  const note = document.createElement("div"); note.className = "note";
+  note.textContent = "Charts are provided by TradingView. Use the toolbar inside the chart to change timeframe and add indicators such as RSI, MACD and moving averages. Data may be delayed. You can also search any listed company, including BSE-only ones, with the symbol box at the top-left of the chart.";
+  const snapTitle = document.createElement("h2"); snapTitle.className = "mh";
+  const snapEl = document.createElement("div");
+  const newsTitle = document.createElement("h2"); newsTitle.className = "mh";
+  const newsEl = document.createElement("div");
+  const mktTitle = document.createElement("h2"); mktTitle.className = "mh";
+  mktTitle.textContent = "Latest market news";
+  const mktEl = document.createElement("div");
+  const disc = document.createElement("div"); disc.className = "disc";
+  disc.innerHTML = "<b>Disclaimer:</b> This section is for general information only. It is not investment advice, a recommendation, or an offer to buy or sell any security. Charts and prices come from third parties and may be delayed or inaccurate. BharatPulse is not a SEBI-registered investment adviser or research analyst. Please do your own research or speak to a registered adviser before investing.";
+
+  function drawChips() {
+    const q = state.mq.trim().toLowerCase();
+    chipsEl.innerHTML = "";
+    chipsEl.className = q ? "chips wrap" : "chips";
+    input.placeholder = "Search any listed company (" + allStocks.length.toLocaleString() + ")…";
+    const pool = allStocks.filter(x => !q || x.n.toLowerCase().includes(q) || x.s.toLowerCase().includes(q) || (x.k || "").includes(q));
+    const shownStocks = pool.slice(0, q ? 40 : STOCKS.length);
+    shownStocks.forEach(x => {
+      const b = document.createElement("button");
+      b.className = "chip" + (x.idx ? " idx" : "") + (x.s === state.stock.s ? " active" : "");
+      b.textContent = x.n;
+      b.onclick = () => pick(x);
+      chipsEl.appendChild(b);
+    });
+    if (!chipsEl.children.length) {
+      const d = document.createElement("div");
+      d.className = "empty"; d.textContent = "No match in our list. Try the symbol box at the top-left of the chart to find any listed company.";
+      chipsEl.appendChild(d);
+    }
+    if (q && pool.length > shownStocks.length) {
+      const m = document.createElement("div");
+      m.className = "empty"; m.style.width = "100%";
+      m.textContent = (pool.length - shownStocks.length) + " more matches. Type more letters to narrow it down.";
+      chipsEl.appendChild(m);
+    }
+  }
+
+  function drawNews() {
+    const x = state.stock;
+    title.textContent = x.n;
+    drawSnap();
+    newsTitle.textContent = "Related headlines · " + x.n;
+    const re = aliasMatcher(x.a);
+    const related = items.filter(i => re.test(i.title + " " + (i.summary || ""))).slice(0, 10);
+    fillCards(newsEl, related, "No recent headlines about " + x.n + " in our feeds right now.");
+    const gn = document.createElement("a");
+    gn.className = "gn"; gn.target = "_blank"; gn.rel = "noopener noreferrer";
+    gn.href = "https://news.google.com/search?q=" + encodeURIComponent(x.n + " share price news");
+    gn.textContent = "More news about " + x.n + " on Google News ↗";
+    newsEl.appendChild(gn);
+    const market = items.filter(i => i.category === "Markets" || i.category === "Business").slice(0, 8);
+    fillCards(mktEl, market, "Market news will appear here after the next update.");
+  }
+
+  function drawSnap() {
+    const x = state.stock;
+    const a = analysis && analysis.items && analysis.items[x.s.split(":")[1]];
+    snapTitle.textContent = "Technical snapshot · " + x.n;
+    snapEl.innerHTML = "";
+    if (!a) {
+      const d = document.createElement("div");
+      d.className = "empty";
+      d.textContent = analysis
+        ? "A technical snapshot is available for popular stocks and indices only. For this company, use the indicators inside the chart."
+        : "The technical snapshot will appear after the next data update.";
+      snapEl.appendChild(d);
+      return;
+    }
+    const f = (v, dp) => v == null ? "–" : Number(v).toLocaleString("en-IN", { minimumFractionDigits: dp == null ? 2 : dp, maximumFractionDigits: dp == null ? 2 : dp });
+    const pct = v => v == null ? "–" : (v > 0 ? "+" : "") + f(v) + "%";
+    const money = v => v == null ? "–" : a.unit + f(v);
+    const rel = m => m == null ? "" : (a.close > m ? "price is above" : "price is below");
+    const rows = [
+      ["Last price", money(a.close), "as of " + a.asof],
+      ["1 day", pct(a.chg1d), ""],
+      ["1 month", pct(a.ret1m), ""],
+      ["6 months", pct(a.ret6m), ""],
+      ["20-day average", money(a.sma20), rel(a.sma20)],
+      ["50-day average", money(a.sma50), rel(a.sma50)],
+      ["200-day average", money(a.sma200), rel(a.sma200)],
+      ["RSI (14)", f(a.rsi, 1), a.rsiZone || ""],
+      ["MACD (12, 26, 9)", f(a.macd), a.macd == null ? "" : "signal " + f(a.signal) + ", histogram " + f(a.hist)],
+      ["52-week high / low", money(a.hi52) + " / " + money(a.lo52), pct(a.fromHi) + " from the high"],
+    ];
+    if (a.volRatio != null) rows.push(["Volume vs 20-day average", f(a.volRatio) + "×", ""]);
+
+    const ul = document.createElement("ul");
+    ul.className = "facts";
+    (a.facts || []).forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    const tbl = document.createElement("table");
+    tbl.className = "snap";
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      r.forEach((t, i) => {
+        const td = document.createElement("td");
+        td.textContent = t;
+        if (i === 2) td.className = "n";
+        tr.appendChild(td);
+      });
+      tbl.appendChild(tr);
+    });
+    const src = document.createElement("div");
+    src.className = "note";
+    src.textContent = "Auto-generated from daily prices (source: Yahoo Finance, may be delayed). These are plain readings, not a recommendation. Values can differ slightly from other platforms.";
+    snapEl.append(ul, tbl, src);
+  }
+
+  function pick(x) {
+    state.stock = x;
+    try { history.replaceState(null, "", "#markets/" + x.s.split(":")[1]); } catch (e) {}
+    drawChips();
+    drawChart(box);
+    drawNews();
+  }
+
+  input.addEventListener("input", () => { state.mq = input.value; drawChips(); });
+
+  list.append(input, chipsEl, title, box, note, snapTitle, snapEl, newsTitle, newsEl, mktTitle, mktEl, disc);
+  drawChips();
+  drawChart(box);
+  drawNews();
+}
+
+// ---------- render ----------
+function render() {
+  const mk = state.view === "markets";
+  $("cats").style.display = mk ? "none" : "";
+  $("filters").style.display = mk ? "none" : "";
+
+  chips($("views"), [["feed", "Latest"], ["brief", "☀ Morning Brief"], ["markets", "📈 Markets"], ["saved", "★ Saved (" + saved.length + ")"]],
+    state.view, v => {
+      state.view = v; state.limit = 40;
+      try { history.replaceState(null, "", v === "markets" ? "#markets/" + state.stock.s.split(":")[1] : location.pathname); } catch (e) {}
+      render();
+    });
+
+  const present = new Set(items.map(i => i.category));
+  const catList = ["All", ...BRIEF_ORDER.filter(c => present.has(c)), ...[...present].filter(c => !BRIEF_ORDER.includes(c)).sort()];
+  chips($("cats"), catList.map(c => [c, c]), state.cat, v => { state.cat = v; state.view = "feed"; state.limit = 40; render(); });
+
+  renderTrend();
+
+  const list = $("list");
+  list.innerHTML = "";
+
+  if (state.view === "markets") { renderMarkets(list); return; }
+
+  if (state.view === "saved") {
+    if (!saved.length) { list.innerHTML = '<div id="empty">No saved stories yet. Tap ☆ Save on any story.</div>'; return; }
+    saved.forEach(i => list.appendChild(card(i)));
+    return;
+  }
+
+  if (state.view === "brief") {
+    const day = items.filter(i => Date.now() - new Date(i.published) < 24 * 3600e3 &&
+      (state.lang === "All" || i.lang === state.lang));
+    const have = [...new Set(day.map(i => i.category))];
+    const cats = [...BRIEF_ORDER.filter(c => have.includes(c)), ...have.filter(c => !BRIEF_ORDER.includes(c))];
+    if (!cats.length) { list.innerHTML = '<div id="empty">No stories in the last 24 hours.</div>'; return; }
+    cats.forEach(c => {
+      const h = document.createElement("h2");
+      h.textContent = c;
+      list.appendChild(h);
+      day.filter(i => i.category === c).slice(0, 3).forEach(i => list.appendChild(card(i)));
+    });
+    return;
+  }
+
+  const shown = items.filter(matches);
+  if (!shown.length) { list.innerHTML = '<div id="empty">No stories found.</div>'; return; }
+  shown.slice(0, state.limit).forEach(i => list.appendChild(card(i)));
+  if (shown.length > state.limit) {
+    const b = document.createElement("button");
+    b.id = "more";
+    b.textContent = "Load more (" + (shown.length - state.limit) + " left)";
+    b.onclick = () => { state.limit += 40; render(); };
+    list.appendChild(b);
+  }
+}
+
+function setupFilters() {
+  fillSelect($("src"), "All sources", [...new Set(items.map(i => i.source))].sort(), state.src);
+  fillSelect($("lang"), "All languages", [...new Set(items.map(i => i.lang))], state.lang);
+  $("time").value = state.time;
+}
+
+$("src").onchange = e => { state.src = e.target.value; state.limit = 40; render(); };
+$("lang").onchange = e => { state.lang = e.target.value; state.limit = 40; render(); };
+$("time").onchange = e => { state.time = e.target.value; state.limit = 40; render(); };
+$("q").addEventListener("input", e => { state.q = e.target.value; state.limit = 40; if (state.view !== "feed") state.view = "feed"; render(); });
+
+let firstLoad = true;
+async function load() {
+  try {
+    const r = await fetch("news.json?t=" + Date.now());
+    const d = await r.json();
+    items = d.items;
+    if (!analysis) await loadAnalysis();
+    if (!stocksLoaded) {
+      await loadStocks();
+      if (state.pendingSym) {
+        const f = allStocks.find(x => x.s.split(":")[1] === state.pendingSym);
+        if (f) state.stock = f;
+      }
+    }
+    $("updated").textContent = "Updated " + new Date(d.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    $("tickertext").textContent = items.slice(0, 8).map(i => "● " + i.title).join("     ");
+    setupFilters();
+    // while someone is reading charts, don't reload the chart every 10 minutes
+    if (firstLoad || state.view !== "markets") render();
+    firstLoad = false;
+  } catch (e) {
+    $("updated").textContent = "Could not load news.";
+  }
+}
+
+load();
+setInterval(load, 10 * 60 * 1000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
