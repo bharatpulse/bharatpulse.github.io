@@ -10,7 +10,7 @@ import urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 
 OUT = "analysis.json"
-REFRESH_HOURS = 3
+REFRESH_HOURS = 0.8
 IST = timezone(timedelta(hours=5, minutes=30))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
